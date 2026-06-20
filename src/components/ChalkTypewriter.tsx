@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { MathRenderer } from "./MathRenderer";
+import { motion } from "motion/react";
 
 interface ChalkTypewriterProps {
   text: string;
@@ -25,6 +26,10 @@ export const ChalkTypewriter: React.FC<ChalkTypewriterProps> = ({
   const textRef = useRef(text);
   const isTypingActiveRef = useRef(false);
   const timerIdRef = useRef<any>(null);
+
+  // Particles state for real physical handwriting simulation
+  const [particles, setParticles] = useState<{ id: number; x: number; y: number; color: string }[]>([]);
+  const particleIdRef = useRef(0);
 
   // Sync state reference to avoid stale closures in timeouts
   const stateRef = useRef(state);
@@ -293,6 +298,21 @@ export const ChalkTypewriter: React.FC<ChalkTypewriterProps> = ({
         indexRef.current = nextIndex;
         setDisplayedText(currentTarget.slice(0, nextIndex));
         
+        if (nextIndex > currentIndex) {
+          const newParticles: { id: number; x: number; y: number; color: string }[] = [];
+          const count = Math.random() > 0.45 ? 2 : 1;
+          for (let i = 0; i < count; i++) {
+            const id = particleIdRef.current++;
+            newParticles.push({
+              id,
+              x: (Math.random() - 0.5) * 12,
+              y: (Math.random() - 0.5) * 12 - 4,
+              color: Math.random() > 0.35 ? "rgba(244, 244, 245, 0.85)" : "rgba(52, 211, 153, 0.85)"
+            });
+          }
+          setParticles(prev => [...prev.slice(-20), ...newParticles]);
+        }
+        
         timerIdRef.current = setTimeout(runTypewriter, delay);
       } else {
         // Reached target end, pause loop
@@ -316,13 +336,48 @@ export const ChalkTypewriter: React.FC<ChalkTypewriterProps> = ({
     <span className="relative inline-wrap w-full select-text">
       <MathRenderer text={displayedText} latestSpeech={latestSpeech} />
       {displayedText.length < text.length && (
-        <span 
-          className="inline-block w-2.5 h-4 ml-1 rounded bg-emerald-400 animate-pulse shrink-0 font-medium" 
-          style={{ 
-            boxShadow: "0 0 10px rgba(52, 211, 153, 0.9)",
-            verticalAlign: "middle"
-          }} 
-        />
+        <span className="relative inline-block" style={{ verticalAlign: "middle" }}>
+          <motion.span
+            initial={{ rotate: -15, scale: 0.9 }}
+            animate={{
+              rotate: [-15, -5, -25, -15],
+              y: [0, -1.5, 1.5, -0.5, 0],
+              x: [0, 0.5, -0.5, 0.5, 0]
+            }}
+            transition={{
+              repeat: Infinity,
+              duration: 0.18,
+              ease: "linear"
+            }}
+            className="inline-block w-1.5 h-4 ml-1 rounded-sm bg-zinc-100/90 border border-zinc-200/50 shadow-sm origin-bottom-left"
+            style={{
+              boxShadow: "0 0 6px rgba(228, 228, 231, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.9)",
+            }}
+          />
+          {particles.map(p => (
+            <motion.span
+              key={p.id}
+              initial={{ 
+                x: p.x, 
+                y: p.y, 
+                opacity: 0.9, 
+                scale: Math.random() * 0.6 + 0.4 
+              }}
+              animate={{ 
+                y: p.y + 14 + Math.random() * 14, 
+                x: p.x + (Math.random() - 0.5) * 12,
+                opacity: 0, 
+                scale: 0 
+              }}
+              transition={{ 
+                duration: 0.6 + Math.random() * 0.4, 
+                ease: "easeOut" 
+              }}
+              className="absolute w-1 h-1 rounded-full pointer-events-none"
+              style={{ backgroundColor: p.color }}
+            />
+          ))}
+        </span>
       )}
     </span>
   );

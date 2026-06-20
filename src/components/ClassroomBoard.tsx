@@ -728,30 +728,7 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
         </div>
       </div>
 
-      {/* 💾 Background Whiteboard Backups Bar */}
-      {autoSavedDrafts.length > 0 && (
-        <div id="whiteboard-auto-drafts-bar" className="bg-emerald-950/20 border-b border-zinc-900 px-5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 z-10 select-none animate-chalk-fade">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
-            <Sparkles className="w-3.5 h-3.5 animate-pulse text-emerald-450 shrink-0" />
-            <span className="uppercase tracking-widest font-bold">Auto-Saved Blackboard Drafts:</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {autoSavedDrafts.map((draft, idx) => (
-              <a
-                key={draft.id}
-                href={draft.blobUrl}
-                download={draft.filename}
-                className="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-850 border border-emerald-900/40 text-emerald-300 hover:text-white transition-all text-[9px] font-mono font-bold flex items-center gap-1 cursor-pointer select-none"
-                title={`Autosaved during: ${draft.topicTitle || "Session"}`}
-              >
-                <span>💾 Backup #{autoSavedDrafts.length - idx} ({draft.timestamp})</span>
-                <span className="text-[7.5px] bg-emerald-950 text-emerald-450 px-1 py-0.2 rounded uppercase font-bold tracking-tight shrink-0">{draft.topicTitle.includes(":") ? draft.topicTitle.split(":")[1].trim() : draft.topicTitle}</span>
-                <span>⬇️</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* 💾 Background Whiteboard Backups Bar (Hidden as requested: notifications/bar should not show on screen) */}
 
       {/* Blackboard Content Area */}
       <div 
