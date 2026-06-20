@@ -73,6 +73,9 @@ const highlightSmartKeywords = (text: string, idx: number | string) => {
 function preprocessMathFormula(formula: string): string {
   let cleaned = formula.trim();
 
+  // Wrap geometric shapes in \text{} for pristine KaTeX font rendering to prevent italicization or sizing errors
+  cleaned = cleaned.replace(/(⬡|⬠|⯃|△|☐|◯|▭|▱|⏢|⬨|◊)/g, "\\text{$1}");
+
   // Normalize multi-backslashes to single backslash for LaTeX macros/symbols before processing,
   // preventing double-backslash rendering and KaTeX syntax failures on standard LaTeX commands.
   cleaned = cleaned.replace(/\\\\([a-zA-Z]+)/g, "\\$1");
@@ -618,6 +621,23 @@ export const MathRenderer: React.FC<MathRendererProps> = ({ text, latestSpeech }
     .replace(/```(markdown|text|latex|html|xml|svg|math)?/gi, "")
     .replace(/```/g, "")
     .trim();
+  
+  // Convert geometric LaTeX macros (with single, double, or more backslashes) to high-fidelity Unicode symbols globally.
+  // This ensures they render perfectly both inside KaTeX math blocks and in ordinary markdown/text lines!
+  cleanedText = cleanedText
+    .replace(/\\{1,4}hexagon\b/g, "⬡")
+    .replace(/\\{1,4}pentagon\b/g, "⬠")
+    .replace(/\\{1,4}octagon\b/g, "⯃")
+    .replace(/\\{1,4}heptagon\b/g, "⬡")
+    .replace(/\\{1,4}triangle\b/g, "△")
+    .replace(/\\{1,4}square\b/g, "☐")
+    .replace(/\\{1,4}circle\b/g, "◯")
+    .replace(/\\{1,4}bigcirc\b/g, "◯")
+    .replace(/\\{1,4}rectangle\b/g, "▭")
+    .replace(/\\{1,4}parallelogram\b/g, "▱")
+    .replace(/\\{1,4}trapezoid\b/g, "⏢")
+    .replace(/\\{1,4}kite\b/g, "⬨")
+    .replace(/\\{1,4}rhombus\b/g, "◊");
   
   // Clean up streaming artifacts: strip trailing slashes, backslashes, or literal /n, \n at the absolute end
   cleanedText = cleanedText.replace(/[\\/]+n$/gi, "").trim();
